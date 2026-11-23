@@ -1,6 +1,6 @@
 # Integration: Nextcloud -> DRF
 
-This document describes how the Nextcloud Farm Intelligence Platform app connects to the Django DRF backend through a reverse proxy. For exact DRF endpoint paths and headers, see the "Backend contract" section in `README.md` and `resources/openapi.yml`.
+This document describes how the Nextcloud Farm Intelligence Platform app connects to the Django DRF backend through a reverse proxy. For exact DRF endpoint paths and headers, see the "Backend contract" section in `README.md`. Runtime operation paths come from the live Django OpenAPI schema (`GET {baseUrl}/api/schema/?format=json`) via `DrfSchemaService` — not from a bundled snapshot.
 
 ## Flow (step list)
 

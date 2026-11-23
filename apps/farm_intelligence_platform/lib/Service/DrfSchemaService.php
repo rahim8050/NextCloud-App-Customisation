@@ -251,6 +251,21 @@ class DrfSchemaService {
 	}
 
 	/**
+	 * Full normalized OpenAPI document from the live backend schema.
+	 *
+	 * Prefer this over any bundled static snapshot so operation paths and
+	 * response shapes track the Django repo schema at runtime.
+	 *
+	 * @return array<string, mixed>
+	 * @throws WeatherApiException
+	 */
+	public function getFullSchema(string $correlationId): array {
+		[$schema] = $this->loadSchema($correlationId);
+
+		return $this->normalizeSchema($schema);
+	}
+
+	/**
 	 * @return array{0: array<string, mixed>, 1: string|null}
 	 * @throws WeatherApiException
 	 */

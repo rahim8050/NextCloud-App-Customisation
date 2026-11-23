@@ -347,6 +347,37 @@
 		return current
 	}
 
+	const extractSampleModeStats = (payload) => {
+		const data = unwrapDataEnvelope(payload)
+		const stats = data?.stats
+		if (!stats || typeof stats !== 'object') {
+			return null
+		}
+		return stats
+	}
+
+	const pushSampleModeStatsFacts = (facts, stats) => {
+		if (!stats || typeof stats !== 'object') {
+			return facts
+		}
+		if (stats.mode != null) {
+			facts.push({ label: 'Mode', value: formatNumber(stats.mode, 3) })
+		}
+		if (stats.mode_count != null) {
+			facts.push({ label: 'Mode count', value: formatCount(stats.mode_count) })
+		}
+		if (stats.sample_count != null) {
+			facts.push({ label: 'Sample count', value: formatCount(stats.sample_count) })
+		}
+		if (typeof stats.multimodal === 'boolean') {
+			facts.push({ label: 'Multimodal', value: stats.multimodal ? 'Yes' : 'No' })
+		}
+		if (stats.source) {
+			facts.push({ label: 'Mode source', value: String(stats.source) })
+		}
+		return facts
+	}
+
 	const formatNumber = (value, digits = 3) => {
 		if (value === null || value === undefined) {
 			return '-'
@@ -575,6 +606,7 @@
 				emptyMessage: `No ${label ?? 'NDVI'} observations in the selected range.`,
 			}
 		}
+		pushSampleModeStatsFacts(facts, extractSampleModeStats(state.payload))
 		return {
 			...model,
 			level: 'success',
@@ -592,6 +624,8 @@
 		reduceTimeseriesState,
 		buildLatestCardModel,
 		buildTimeseriesCardModel,
+		extractSampleModeStats,
+		pushSampleModeStatsFacts,
 		parseDateOnly,
 		formatNumber,
 		formatPercent,

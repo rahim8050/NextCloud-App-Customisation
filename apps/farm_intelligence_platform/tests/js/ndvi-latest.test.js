@@ -118,3 +118,60 @@ assert.strictEqual(ndvi.formatDateWithWeekday('2025-12-31', '2026-02-02'), 'W 31
 assert.strictEqual(ndvi.formatDateWithWeekday(null), '-')
 assert.strictEqual(ndvi.formatDateWithWeekday('not-a-date'), 'not-a-date')
 assert.strictEqual(ndvi.formatDateRangeLabel('2026-01-01', '2026-01-30'), 'Jan 1\u201330, 2026')
+
+const statsPayload = {
+	status: 0,
+	data: {
+		observations: [
+			{ bucket_date: '2026-01-04', mean: 0.31 },
+			{ date: '2026-01-18', mean: 0.44 },
+		],
+		stats: {
+			mode: 0.31,
+			mode_count: 1,
+			sample_count: 2,
+			unique_count: 2,
+			multimodal: false,
+			modes: [0.31],
+			processing_ms: 0.4,
+			source: 'rust',
+		},
+	},
+}
+const statsState = ndvi.reduceTimeseriesState(
+	undefined,
+	{ type: 'success', payload: statsPayload },
+	'2026-01-01',
+	'2026-01-30',
+)
+const statsModel = ndvi.buildTimeseriesCardModel(statsState)
+assert.ok(statsModel.facts.some((fact) => fact.label === 'Mode' && fact.value === '0.31'))
+assert.ok(statsModel.facts.some((fact) => fact.label === 'Mode count'))
+assert.ok(statsModel.facts.some((fact) => fact.label === 'Sample count'))
+assert.ok(statsModel.facts.some((fact) => fact.label === 'Multimodal' && fact.value === 'No'))
+assert.ok(statsModel.facts.some((fact) => fact.label === 'Mode source' && fact.value === 'rust'))
+
+const noStatsState = ndvi.reduceTimeseriesState(
+	undefined,
+	{ type: 'success', payload: timeseriesPayload },
+	'2026-01-01',
+	'2026-01-30',
+)
+const noStatsModel = ndvi.buildTimeseriesCardModel(noStatsState)
+assert.ok(!noStatsModel.facts.some((fact) => fact.label === 'Mode'))
+
+assert.strictEqual(ndvi.extractSampleModeStats(statsPayload).source, 'rust')
+assert.strictEqual(ndvi.extractSampleModeStats(timeseriesPayload), null)
+assert.strictEqual(ndvi.extractSampleModeStats(null), null)
+
+const factList = ndvi.pushSampleModeStatsFacts([], {
+	mode: null,
+	mode_count: 3,
+	sample_count: 10,
+	multimodal: true,
+	source: 'python',
+})
+assert.ok(!factList.some((fact) => fact.label === 'Mode'))
+assert.ok(factList.some((fact) => fact.label === 'Mode count' && fact.value === '3'))
+assert.ok(factList.some((fact) => fact.label === 'Multimodal' && fact.value === 'Yes'))
+assert.ok(factList.some((fact) => fact.label === 'Mode source' && fact.value === 'python'))

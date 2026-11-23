@@ -28,7 +28,6 @@ use OCA\FarmIntelligencePlatform\Service\UrlValidator;
 use OCA\FarmIntelligencePlatform\Service\WeatherApiClient;
 use OCA\FarmIntelligencePlatform\Service\WeatherApiClientInterface;
 use OCA\FarmIntelligencePlatform\Settings\AdminSettings;
-use OCP\App\IAppManager;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -272,8 +271,7 @@ final class Application extends App implements IBootstrap {
 
 		$context->registerService(OpenApiRegistry::class, function (ContainerInterface $c): OpenApiRegistry {
 			return new OpenApiRegistry(
-				$c->get(IAppManager::class),
-				self::APP_ID,
+				$c->get(DrfSchemaService::class),
 			);
 		});
 	}

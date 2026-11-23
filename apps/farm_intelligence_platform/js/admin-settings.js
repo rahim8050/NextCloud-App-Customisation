@@ -8016,6 +8016,7 @@
 						const trend = data?.trend ?? null
 						const interpretation = data?.interpretation ?? ''
 						const action = data?.action ?? ''
+						const stats = data?.stats ?? null
 
 						const ndviUi = window.FarmIntelligencePlatformNdviUi ?? window.FarmIntelligencePlatformNdviLatest ?? {}
 						const formatNumber = typeof ndviUi.formatNumber === 'function' ? ndviUi.formatNumber : (v) => String(v)
@@ -8038,6 +8039,21 @@
 						pushFact(facts, 'Max S1_SMI', maxS1Smi !== null ? formatNumber(maxS1Smi, 3) : '-')
 						pushFact(facts, 'Min S1_SMI', minS1Smi !== null ? formatNumber(minS1Smi, 3) : '-')
 						pushFact(facts, 'Trend', trend !== null ? (trend >= 0 ? `+${formatNumber(trend, 4)}` : formatNumber(trend, 4)) : '-')
+						if (stats && typeof stats === 'object') {
+							pushFact(facts, 'Mode', stats.mode != null ? formatNumber(stats.mode, 3) : '-')
+							if (stats.mode_count != null) {
+								pushFact(facts, 'Mode count', stats.mode_count)
+							}
+							if (stats.sample_count != null) {
+								pushFact(facts, 'Sample count', stats.sample_count)
+							}
+							if (typeof stats.multimodal === 'boolean') {
+								pushFact(facts, 'Multimodal', stats.multimodal ? 'Yes' : 'No')
+							}
+							if (stats.source) {
+								pushFact(facts, 'Mode source', stats.source)
+							}
+						}
 						const card = renderResultCard({
 							title: 'S1_SMI Farm State',
 							level: stateLevel[state] ?? 'info',

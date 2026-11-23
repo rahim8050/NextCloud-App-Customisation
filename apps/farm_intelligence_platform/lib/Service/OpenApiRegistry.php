@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace OCA\FarmIntelligencePlatform\Service;
 
-use OCP\App\IAppManager;
-use Symfony\Component\Yaml\Yaml;
-
+/**
+ * Operation registry built from the live Django OpenAPI schema.
+ *
+ * Uses DrfSchemaService (cached fetch of /api/schema/) so paths and
+ * operationIds always match the backend repo schema — never a bundled file.
+ */
 final class OpenApiRegistry {
 	/** @var array<string, OpenApiOperation> */
 	private array $ops = [];
@@ -14,8 +17,7 @@ final class OpenApiRegistry {
 	private bool $loaded = false;
 
 	public function __construct(
-		private readonly IAppManager $appManager,
-		private readonly string $appId,
+		private readonly DrfSchemaService $schemaService,
 	) {
 	}
 
@@ -38,18 +40,8 @@ final class OpenApiRegistry {
 			return;
 		}
 
-		$appPath = $this->appManager->getAppPath($this->appId);
-		if ($appPath === '') {
-			throw new \RuntimeException("Cannot resolve app path for {$this->appId}");
-		}
-
-		$schemaPath = rtrim($appPath, '/') . '/resources/openapi.yml';
-		if (!is_file($schemaPath)) {
-			throw new \RuntimeException("OpenAPI schema not found: {$schemaPath}");
-		}
-
-		$spec = Yaml::parseFile($schemaPath);
-		if (!is_array($spec) || !isset($spec['paths']) || !is_array($spec['paths'])) {
+		$spec = $this->schemaService->getFullSchema('openapi-registry');
+		if (!isset($spec['paths']) || !is_array($spec['paths'])) {
 			throw new \RuntimeException('Invalid OpenAPI schema: missing paths');
 		}
 
