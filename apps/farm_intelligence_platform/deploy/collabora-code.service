@@ -1,0 +1,12 @@
+[Unit]
+Description=Collabora CODE container
+After=default.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -lc '/usr/bin/docker inspect -f "{{.State.Running}}" collabora-code 2>/dev/null | grep -qx true || /usr/bin/docker start collabora-code'
+ExecStop=/usr/bin/docker stop -t 30 collabora-code
+RemainAfterExit=yes
+
+[Install]
+WantedBy=default.target
