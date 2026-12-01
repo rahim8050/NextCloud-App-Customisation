@@ -3851,7 +3851,7 @@
 				return match ?? null
 			}
 
-			const NDVI_DEFAULT_MAX_CLOUD = 60
+			const NDVI_DEFAULT_MAX_CLOUD = 30
 			const NDVI_DEFAULT_RASTER_SIZE = 512
 
 			const buildNdviQuery = (operationKey, overrides = {}) => {
@@ -6592,6 +6592,7 @@
 					renderLatestCard(latestNdwiState, () => {}, 'Latest NDWI')
 					const payload = await runNdviRequest('latest NDWI', farmNdwiLatestUrl, {
 						method: 'GET',
+						query: buildNdviQuery('ndwi_latest'),
 						returnRaw: true,
 					})
 					if (!payload) {
@@ -6904,6 +6905,7 @@
 					renderLatestCard(latestNdmiState, () => {}, 'Latest NDMI')
 					const payload = await runNdviRequest('latest NDMI', farmNdmiLatestUrl, {
 						method: 'GET',
+						query: buildNdviQuery('ndmi_latest'),
 						returnRaw: true,
 					})
 					if (!payload) {
@@ -7456,6 +7458,7 @@
 					renderLatestCard(latestRviState, () => {}, 'Latest RVI')
 					const payload = await runNdviRequest('latest RVI', farmRviLatestUrl, {
 						method: 'GET',
+						query: buildNdviQuery('rvi_latest'),
 						returnRaw: true,
 					})
 					if (!payload) {
@@ -7766,6 +7769,7 @@
 					renderLatestCard(latestS1SmiState, () => {}, 'Latest S1_SMI')
 					const payload = await runNdviRequest('latest S1_SMI', farmS1SmiLatestUrl, {
 						method: 'GET',
+						query: buildNdviQuery('s1_smi_latest'),
 						returnRaw: true,
 					})
 					if (!payload) {
@@ -8093,6 +8097,7 @@
 					renderLatestCard(latestS3LstState, () => {}, 'Latest S3_LST')
 				const payload = await runNdviRequest('latest S3_LST', farmS3LstLatestUrl, {
 					method: 'GET',
+					query: buildNdviQuery('s3_lst_latest'),
 					returnRaw: true,
 				})
 				if (!payload) {
@@ -8398,6 +8403,7 @@
 					renderLatestCard(latestLandsatLstState, () => {}, 'Latest LANDSAT_LST')
 				const payload = await runNdviRequest('latest LANDSAT_LST', farmLandsatLstLatestUrl, {
 					method: 'GET',
+					query: buildNdviQuery('landsat_lst_latest'),
 					returnRaw: true,
 				})
 				if (!payload) {
