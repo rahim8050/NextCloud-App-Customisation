@@ -4353,7 +4353,18 @@
 				ndviCalendar.hidden = false
 				ndviCalendarGrid.replaceChildren()
 				const points = Array.isArray(state?.vm?.points) ? state.vm.points : []
-				const pointsByDate = new Set(points.map((point) => point?.date).filter(Boolean))
+				const pointsByDate = new Map()
+				points.forEach((point) => {
+					if (!point?.date) {
+						return
+					}
+					const existing = pointsByDate.get(point.date)
+					if (point.source === 'radar_estimation' || existing === 'radar_estimation') {
+						pointsByDate.set(point.date, 'radar_estimation')
+					} else if (!existing) {
+						pointsByDate.set(point.date, point.source ?? 'optical')
+					}
+				})
 				const endTime = endInfo.date.getTime()
 				let cursor = new Date(startInfo.date.getTime())
 				let index = 0
@@ -4365,8 +4376,13 @@
 					cell.setAttribute('role', 'gridcell')
 					cell.dataset.date = iso
 					cell.title = formatNdviDate(iso) || iso
-					if (pointsByDate.has(iso)) {
+					const pointSource = pointsByDate.get(iso)
+					if (pointSource) {
 						cell.classList.add('has-data')
+						if (pointSource === 'radar_estimation') {
+							cell.classList.add('has-radar-data')
+							cell.title = `${cell.title} (radar backfill)`
+						}
 					}
 					if (index === 0) {
 						const startColumn = ((cursor.getUTCDay() + 6) % 7) + 1
@@ -4389,6 +4405,11 @@
 			const NDVI_COUNT_KEYS = new Set(['sampleCount', 'sample_count', 'samples'])
 			const NDVI_DECIMAL_KEYS = new Set(['mean', 'min', 'max', 'value', 'ndvi', 'mean_ndvi'])
 			const NDVI_DATE_KEYS = new Set(['date', 'bucket_date', 'bucketDate'])
+			const NDVI_SOURCE_LABELS = {
+				optical: 'Optical',
+				radar: 'Radar',
+				radar_estimation: 'Radar backfill',
+			}
 
 			const resolveNdviColumnClass = (key, value) => {
 				const keyName = String(key)
@@ -4422,6 +4443,9 @@
 				}
 				if (NDVI_DECIMAL_KEYS.has(keyName)) {
 					return formatNdviNumber(value, 3)
+				}
+				if (keyName === 'source' && NDVI_SOURCE_LABELS[value]) {
+					return NDVI_SOURCE_LABELS[value]
 				}
 				if (typeof value === 'number') {
 					return formatNdviNumber(value, 3)

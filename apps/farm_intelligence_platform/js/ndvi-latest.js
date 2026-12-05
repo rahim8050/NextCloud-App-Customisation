@@ -160,6 +160,8 @@
 			max: parseNumber(point.max),
 			cloudFraction: parseNumber(point.cloud_fraction ?? point.cloudFraction),
 			sampleCount: parseNumber(point.sample_count ?? point.sampleCount),
+			source: point.source != null ? String(point.source) : null,
+			indexType: point.index_type != null ? String(point.index_type) : null,
 		}
 	}
 
@@ -579,6 +581,15 @@
 			{ label: 'Range end', value: rangeEnd },
 			{ label: 'Counts', value: `${vm.receivedCount} total, ${vm.shownCount} shown` },
 		]
+		const radarPoints = (Array.isArray(vm.points) ? vm.points : []).filter(
+			(point) => point?.source === 'radar_estimation',
+		)
+		if (radarPoints.length > 0) {
+			facts.push({
+				label: 'Radar backfill',
+				value: `${radarPoints.length} of ${vm.shownCount} points (dashed/hollow)`,
+			})
+		}
 		if (state.status === NDVI_SERIES_STATE.loading) {
 			return { ...model, summary, facts }
 		}

@@ -175,3 +175,45 @@ assert.ok(!factList.some((fact) => fact.label === 'Mode'))
 assert.ok(factList.some((fact) => fact.label === 'Mode count' && fact.value === '3'))
 assert.ok(factList.some((fact) => fact.label === 'Multimodal' && fact.value === 'Yes'))
 assert.ok(factList.some((fact) => fact.label === 'Mode source' && fact.value === 'python'))
+
+// --- source / index_type passthrough + radar backfill fact ---
+
+const radarPayload = {
+	status: 0,
+	data: {
+		observations: [
+			{
+				bucket_date: '2026-01-04',
+				mean: 0.31,
+				index_type: 'NDVI',
+				source: 'optical',
+			},
+			{
+				bucket_date: '2026-01-18',
+				mean: 1.0,
+				index_type: 'RVI',
+				source: 'radar_estimation',
+			},
+		],
+	},
+}
+const radarState = ndvi.reduceTimeseriesState(
+	undefined,
+	{ type: 'success', payload: radarPayload },
+	'2026-01-01',
+	'2026-01-30',
+)
+assert.strictEqual(radarState.vm.points.length, 2)
+assert.strictEqual(radarState.vm.points[0].source, 'optical')
+assert.strictEqual(radarState.vm.points[0].indexType, 'NDVI')
+assert.strictEqual(radarState.vm.points[1].source, 'radar_estimation')
+assert.strictEqual(radarState.vm.points[1].indexType, 'RVI')
+
+const radarModel = ndvi.buildTimeseriesCardModel(radarState)
+const radarFact = radarModel.facts.find((fact) => fact.label === 'Radar backfill')
+assert.ok(radarFact, 'expected Radar backfill fact')
+assert.ok(String(radarFact.value).includes('1 of 2'))
+
+// Optical-only series must not show the radar backfill fact.
+const opticalModel = ndvi.buildTimeseriesCardModel(seriesState)
+assert.ok(!opticalModel.facts.some((fact) => fact.label === 'Radar backfill'))

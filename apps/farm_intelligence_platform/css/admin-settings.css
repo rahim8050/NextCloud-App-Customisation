@@ -893,6 +893,12 @@
 	background: color-mix(in srgb, var(--color-primary-element, #0082c9) 10%, var(--color-background-hover));
 }
 
+/* Radar backfill points: dashed border + hollow fill (design doc rule). */
+.farm-intelligence-platform-farms__ndvi-day.has-radar-data {
+	border-style: dashed;
+	background: var(--color-main-background, #fff);
+}
+
 .farm-intelligence-platform-farms__ndvi-preview img {
 	max-width: 220px;
 	border-radius: var(--border-radius);
