@@ -123,6 +123,7 @@ class DrfSchemaService {
 		'weather_current' => 'v1_farms_weather_current_retrieve',
 		'weather_hourly' => 'v1_farms_weather_hourly_retrieve',
 		'weather_daily' => 'v1_farms_weather_daily_retrieve',
+		'weather_soil_moisture' => 'v1_weather_soil_moisture_retrieve',
 		'ndvi_job_status' => 'v1_ndvi_jobs_retrieve',
 		'ndvi_ingest' => 'v1_ndvi_create',
 		'ndvi_circuit_breaker_reset' => 'v1_ndvi_circuit_breaker_reset_create',

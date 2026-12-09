@@ -113,6 +113,23 @@ final class DrfSchemaServiceTest extends TestCase {
 		$this->assertCount(21, $insituKeys);
 	}
 
+	public function testGetFarmOperationResolvesWeatherSoilMoisture(): void {
+		$schema = $this->createSchema();
+
+		$client = $this->createMock(WeatherApiClientInterface::class);
+		$client->expects($this->any())
+			->method('fetchSchema')
+			->with('request-id')
+			->willReturn($schema);
+
+		$service = $this->createService($client);
+
+		$soilMoisture = $service->getFarmOperation('weather_soil_moisture', 'request-id');
+		$this->assertSame('/api/v1/weather/soil-moisture/', $soilMoisture['path']);
+		$this->assertSame('GET', $soilMoisture['method']);
+		$this->assertSame('v1_weather_soil_moisture_retrieve', $soilMoisture['operationId']);
+	}
+
 	public function testGetFarmSchemaSummaryFallsBackToCreateRequestBody(): void {
 		$schema = $this->createSchemaWithCreateBody();
 		$schema['components']['schemas']['Farm'] = ['type' => 'object'];
@@ -602,6 +619,9 @@ final class DrfSchemaServiceTest extends TestCase {
 				],
 				'/api/v1/farms/{farm_id}/weather/daily/' => [
 					'get' => ['operationId' => 'v1_farms_weather_daily_retrieve'],
+				],
+				'/api/v1/weather/soil-moisture/' => [
+					'get' => ['operationId' => 'v1_weather_soil_moisture_retrieve'],
 				],
 				'/api/v1/ndvi/jobs/{id}/' => [
 					'get' => ['operationId' => 'v1_ndvi_jobs_retrieve'],

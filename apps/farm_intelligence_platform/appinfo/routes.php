@@ -129,6 +129,11 @@ return [
 			'verb' => 'GET',
 		],
 		[
+			'name' => 'adminFarms#getWeatherSoilMoisture',
+			'url' => '/api/v1/admin/farms/{farmId}/weather/soil-moisture',
+			'verb' => 'GET',
+		],
+		[
 			'name' => 'adminFarms#getNdwiLatest',
 			'url' => '/api/v1/admin/farms/{farmId}/ndwi/latest',
 			'verb' => 'GET',

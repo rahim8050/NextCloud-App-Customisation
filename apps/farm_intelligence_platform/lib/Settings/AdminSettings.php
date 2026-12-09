@@ -204,6 +204,7 @@ final class AdminSettings implements IDelegatedSettings {
 			'farmWeatherCurrentUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getWeatherCurrent', ['farmId' => '__FARM_ID__']),
 			'farmWeatherHourlyUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getWeatherHourly', ['farmId' => '__FARM_ID__']),
 			'farmWeatherDailyUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getWeatherDaily', ['farmId' => '__FARM_ID__']),
+			'farmWeatherSoilMoistureUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getWeatherSoilMoisture', ['farmId' => '__FARM_ID__']),
 			'farmStateUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getFarmState', ['farmId' => '__FARM_ID__']),
 			'farmDecisionUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getFarmDecision', ['farmId' => '__FARM_ID__']),
 			'farmForecastUrl' => $this->urlGenerator->linkToRoute('farm_intelligence_platform.adminFarms.getFarmForecast', ['farmId' => '__FARM_ID__']),

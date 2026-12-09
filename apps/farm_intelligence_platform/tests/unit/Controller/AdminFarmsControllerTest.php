@@ -642,6 +642,67 @@ final class AdminFarmsControllerTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 	}
 
+	public function testWeatherSoilMoistureReturnsPayload(): void {
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([
+			'layer' => '0_1cm',
+			'farm_id' => '999',
+		]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($this->createSchema());
+		$weatherApiClient->expects($this->once())
+			->method('requestJsonWithStatus')
+			->with(
+				'GET',
+				'/api/v1/weather/soil-moisture/',
+				['layer' => '0_1cm', 'farm_id' => '42'],
+				null,
+				'request-id',
+			)
+			->willReturn([
+				'payload' => [
+					'status' => 0,
+					'message' => 'OK',
+					'data' => ['samples' => [], 'count' => 0, 'kind' => 'model'],
+				],
+				'statusCode' => 200,
+			]);
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getWeatherSoilMoisture('42');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('ok', $data['status']);
+		$this->assertSame('model', $data['data']['data']['kind']);
+		$this->assertSame(0, $data['data']['data']['count']);
+	}
+
+	public function testWeatherSoilMoistureMapsUpstreamFailure(): void {
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($this->createSchema());
+		$weatherApiClient->expects($this->once())
+			->method('requestJsonWithStatus')
+			->willThrowException(new WeatherApiException('backend_error', 'Boom'));
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getWeatherSoilMoisture('42');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('error', $data['status']);
+		$this->assertSame('backend_error', $data['error']['code']);
+		$this->assertSame(400, $response->getStatus());
+	}
+
 	public function testFarmStateReturnsPayload(): void {
 		$request = $this->createMock(IRequest::class);
 		$this->stubRequestHeaders($request);
@@ -3228,6 +3289,48 @@ final class AdminFarmsControllerTest extends TestCase {
 								'name' => 'days',
 								'in' => 'query',
 								'schema' => ['type' => 'integer'],
+							],
+						],
+					],
+				],
+				'/api/v1/weather/soil-moisture/' => [
+					'get' => [
+						'operationId' => 'v1_weather_soil_moisture_retrieve',
+						'parameters' => [
+							[
+								'name' => 'layer',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+							],
+							[
+								'name' => 'farm_id',
+								'in' => 'query',
+								'schema' => ['type' => 'integer'],
+							],
+							[
+								'name' => 'start',
+								'in' => 'query',
+								'schema' => ['type' => 'string', 'format' => 'date-time'],
+							],
+							[
+								'name' => 'end',
+								'in' => 'query',
+								'schema' => ['type' => 'string', 'format' => 'date-time'],
+							],
+							[
+								'name' => 'limit',
+								'in' => 'query',
+								'schema' => ['type' => 'integer'],
+							],
+							[
+								'name' => 'lat',
+								'in' => 'query',
+								'schema' => ['type' => 'number'],
+							],
+							[
+								'name' => 'lon',
+								'in' => 'query',
+								'schema' => ['type' => 'number'],
 							],
 						],
 					],

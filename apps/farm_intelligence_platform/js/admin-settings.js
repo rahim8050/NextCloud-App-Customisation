@@ -176,6 +176,7 @@
 		const farmWeatherCurrentUrl = form.dataset.farmWeatherCurrentUrl || ''
 		const farmWeatherHourlyUrl = form.dataset.farmWeatherHourlyUrl || ''
 		const farmWeatherDailyUrl = form.dataset.farmWeatherDailyUrl || ''
+		const farmWeatherSoilMoistureUrl = form.dataset.farmWeatherSoilMoistureUrl || ''
 		const farmStateUrl = form.dataset.farmStateUrl || ''
 		const farmDecisionUrl = form.dataset.farmDecisionUrl || ''
 		const farmForecastUrl = form.dataset.farmForecastUrl || ''
@@ -421,14 +422,19 @@
 		const weatherCurrentTab = document.getElementById('farm-intelligence-platform-weather-current-tab')
 		const weatherHourlyTab = document.getElementById('farm-intelligence-platform-weather-hourly-tab')
 		const weatherDailyTab = document.getElementById('farm-intelligence-platform-weather-daily-tab')
+		const weatherSoilMoistureTab = document.getElementById('farm-intelligence-platform-weather-soil-moisture-tab')
 		const weatherLoading = document.getElementById('farm-intelligence-platform-weather-loading')
 		const weatherError = document.getElementById('farm-intelligence-platform-weather-error')
 		const weatherCurrentPanel = document.getElementById('farm-intelligence-platform-weather-current')
 		const weatherHourlyPanel = document.getElementById('farm-intelligence-platform-weather-hourly')
 		const weatherDailyPanel = document.getElementById('farm-intelligence-platform-weather-daily')
+		const weatherSoilMoisturePanel = document.getElementById('farm-intelligence-platform-weather-soil-moisture')
 		const weatherCurrentGrid = document.getElementById('farm-intelligence-platform-weather-current-grid')
 		const weatherHourlyTable = document.getElementById('farm-intelligence-platform-weather-hourly-table')
 		const weatherDailyTable = document.getElementById('farm-intelligence-platform-weather-daily-table')
+		const weatherSoilMoistureTable = document.getElementById('farm-intelligence-platform-weather-soil-moisture-table')
+		const weatherSoilMoistureLayer = document.getElementById('farm-intelligence-platform-weather-soil-layer')
+		const weatherSoilMoistureNote = document.getElementById('farm-intelligence-platform-weather-soil-moisture-note')
 		const farmsModal = document.getElementById('farm-intelligence-platform-farms-modal')
 		const farmsModalTitle = document.getElementById('farm-intelligence-platform-farms-modal-title')
 		const farmsModalFields = document.getElementById('farm-intelligence-platform-farms-modal-fields')
@@ -2534,7 +2540,7 @@
 			let timeseriesNdreState = null
 			let latestBiomassState = null
 			let timeseriesBiomassState = null
-			let weatherCache = { current: null, hourly: null, daily: null }
+			let weatherCache = { current: null, hourly: null, daily: null, soilMoisture: null }
 			let schemaReady = false
 			let schemaLoadPromise = null
 			let currentSyncFarmId = null
@@ -2638,6 +2644,7 @@
 				if (weatherCurrentTab) weatherCurrentTab.disabled = !enabled
 				if (weatherHourlyTab) weatherHourlyTab.disabled = !enabled
 				if (weatherDailyTab) weatherDailyTab.disabled = !enabled
+				if (weatherSoilMoistureTab) weatherSoilMoistureTab.disabled = !enabled
 				if (!enabled) {
 					if (ndviTimeseriesButton) ndviTimeseriesButton.disabled = true
 					if (ndviQueueButton) ndviQueueButton.disabled = true
@@ -4624,6 +4631,7 @@
 				if (weatherCurrentTab) weatherCurrentTab.disabled = loading || !schemaReady
 				if (weatherHourlyTab) weatherHourlyTab.disabled = loading || !schemaReady
 				if (weatherDailyTab) weatherDailyTab.disabled = loading || !schemaReady
+				if (weatherSoilMoistureTab) weatherSoilMoistureTab.disabled = loading || !schemaReady
 			}
 
 			const setWeatherActiveTab = (tab) => {
@@ -4631,6 +4639,7 @@
 					{ key: 'current', button: weatherCurrentTab, panel: weatherCurrentPanel },
 					{ key: 'hourly', button: weatherHourlyTab, panel: weatherHourlyPanel },
 					{ key: 'daily', button: weatherDailyTab, panel: weatherDailyPanel },
+					{ key: 'soilMoisture', button: weatherSoilMoistureTab, panel: weatherSoilMoisturePanel },
 				]
 				tabs.forEach(({ key, button, panel }) => {
 					if (panel) {
@@ -5862,6 +5871,29 @@
 				)
 			}
 
+			const renderWeatherSoilMoisture = (payload) => {
+				if (weatherSoilMoistureNote) {
+					const disclaimer = payload?.disclaimer
+					weatherSoilMoistureNote.textContent = disclaimer
+						? String(disclaimer)
+						: 'Open-Meteo model output — context only; not in-situ ground truth.'
+					weatherSoilMoistureNote.hidden = false
+				}
+				const rows = Array.isArray(payload?.samples) ? payload.samples : []
+				renderWeatherTable(
+					weatherSoilMoistureTable,
+					rows,
+					[
+						{ key: 'observed_at', label: 'Observed', format: formatWeatherDateTime },
+						{ key: 'layer', label: 'Layer' },
+						{ key: 'moisture_frac', label: 'Moisture (m³/m³)', format: (value) => formatWeatherNumber(value, 3) },
+						{ key: 'source', label: 'Source' },
+						{ key: 'kind', label: 'Kind' },
+					],
+					'No soil moisture samples for this farm yet.',
+				)
+			}
+
 			const runWeatherRequest = async (label, urlTemplate, options = {}) => {
 				const schemaOk = await getSchemaReady(`weather ${label}`)
 				logFarms(`weather ${label} schema gate`, { ok: schemaOk })
@@ -5910,7 +5942,7 @@
 
 			const openWeatherPanel = (farmId, farm) => {
 				selectedFarm = { id: farmId, data: farm }
-				weatherCache = { current: null, hourly: null, daily: null }
+				weatherCache = { current: null, hourly: null, daily: null, soilMoisture: null }
 				if (farmsWeather) {
 					farmsWeather.hidden = false
 				}
@@ -5933,6 +5965,13 @@
 				if (weatherDailyTable) {
 					weatherDailyTable.textContent = ''
 				}
+				if (weatherSoilMoistureTable) {
+					weatherSoilMoistureTable.textContent = ''
+				}
+				if (weatherSoilMoistureNote) {
+					weatherSoilMoistureNote.hidden = true
+					weatherSoilMoistureNote.textContent = ''
+				}
 				clearWeatherError()
 				setWeatherActiveTab('current')
 				loadWeatherTab('current')
@@ -5949,6 +5988,9 @@
 					}
 					if (tab === 'daily') {
 						renderWeatherDaily(weatherCache.daily)
+					}
+					if (tab === 'soilMoisture') {
+						renderWeatherSoilMoisture(weatherCache.soilMoisture)
 					}
 					return
 				}
@@ -5977,6 +6019,17 @@
 					if (data) {
 						weatherCache.daily = data
 						renderWeatherDaily(data)
+					}
+					return
+				}
+				if (tab === 'soilMoisture') {
+					const layer = weatherSoilMoistureLayer?.value || '0_1cm'
+					const data = await runWeatherRequest('soil moisture', farmWeatherSoilMoistureUrl, {
+						query: { layer },
+					})
+					if (data) {
+						weatherCache.soilMoisture = data
+						renderWeatherSoilMoisture(data)
 					}
 				}
 			}
@@ -11743,6 +11796,21 @@
 			if (weatherDailyTab) {
 				weatherDailyTab.addEventListener('click', () => {
 					loadWeatherTab('daily')
+				})
+			}
+			if (weatherSoilMoistureTab) {
+				weatherSoilMoistureTab.addEventListener('click', () => {
+					loadWeatherTab('soilMoisture')
+				})
+			}
+			if (weatherSoilMoistureLayer) {
+				weatherSoilMoistureLayer.addEventListener('change', () => {
+					if (weatherCache) {
+						weatherCache.soilMoisture = null
+					}
+					if (weatherSoilMoisturePanel && !weatherSoilMoisturePanel.hidden) {
+						loadWeatherTab('soilMoisture')
+					}
 				})
 			}
 

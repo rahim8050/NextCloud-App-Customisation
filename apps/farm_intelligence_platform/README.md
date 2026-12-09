@@ -119,6 +119,11 @@ All endpoints below are admin-only. Mutating requests require CSRF. The farm sch
 - `GET /apps/farm_intelligence_platform/api/v1/admin/farms/{farm_id}/weather/daily`
   - Admin-only.
   - Proxies DRF farm weather daily endpoint; query param `days` (default 7).
+- `GET /apps/farm_intelligence_platform/api/v1/admin/farms/{farm_id}/weather/soil-moisture`
+  - Admin-only.
+  - Proxies DRF Open-Meteo soil-moisture timeseries (`/api/v1/weather/soil-moisture/`).
+  - Injects `farm_id` from the path; optional query params: `layer`, `start`, `end`, `limit`, `lat`, `lon`.
+  - Samples are `kind=model` (context only; not Cal/Val ground truth).
 
 ### Admin radio proxy endpoints (CRUD)
 
