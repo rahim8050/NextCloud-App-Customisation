@@ -268,7 +268,9 @@ class ActivityManager {
 					'before' => $previousEntity->$getter(),
 					'after' => $entity->$getter()
 				];
-				if ($changes['before'] !== $changes['after']) {
+				$beforeValue = $changes['before'] instanceof \DateTimeInterface ? $changes['before']->format('c') : $changes['before'];
+				$afterValue = $changes['after'] instanceof \DateTimeInterface ? $changes['after']->format('c') : $changes['after'];
+				if ($beforeValue !== $afterValue) {
 					try {
 						$event = $this->createEvent($objectType, $entity, $subjectComplete, $changes);
 						if ($event !== null) {
@@ -406,7 +408,7 @@ class ActivityManager {
 
 			if ($subject === self::SUBJECT_CARD_UPDATE_DESCRIPTION && isset($params['after'])) {
 				$newContent = $params['after'];
-				unset($params['before'], $params['after'], $params['card']['description']);
+				unset($params['before'], $params['after'], $params['card']['description'], $params['card']['descriptionPrev']);
 
 				$params['after'] = mb_substr($newContent, 0, self::SHORTENED_DESCRIPTION_MAX_LENGTH);
 				if (mb_strlen($newContent) > self::SHORTENED_DESCRIPTION_MAX_LENGTH) {
@@ -516,10 +518,17 @@ class ActivityManager {
 		];
 	}
 
-	private function findDetailsForCard($cardId, $subject = null) {
+	private function findDetailsForCard(int $cardId, ?string $subject = null): array {
 		$card = $this->cardMapper->find($cardId);
 		$stack = $this->stackMapper->find($card->getStackId());
 		$board = $this->boardMapper->find($stack->getBoardId());
+
+		// Reduce the data size in activity table
+		$boardArray = [
+			'id' => $board->getId(),
+			'title' => $board->getTitle(),
+		];
+
 		if ($subject !== self::SUBJECT_CARD_UPDATE_DESCRIPTION) {
 			$card = [
 				'id' => $card->getId(),
@@ -530,7 +539,7 @@ class ActivityManager {
 		return [
 			'card' => $card,
 			'stack' => $stack,
-			'board' => $board
+			'board' => $boardArray,
 		];
 	}
 
@@ -553,7 +562,7 @@ class ActivityManager {
 			$this->permissionService->checkPermission($this->cardMapper, $cardId, Acl::PERMISSION_READ, $userId);
 			$card = $this->cardMapper->find($cardId);
 			return $card->getDeletedAt() === 0;
-		} catch (NoPermissionException $e) {
+		} catch (NoPermissionException|DoesNotExistException $e) {
 			return false;
 		}
 	}
@@ -563,7 +572,7 @@ class ActivityManager {
 			$this->permissionService->checkPermission($this->boardMapper, $boardId, Acl::PERMISSION_READ, $userId);
 			$board = $this->boardMapper->find($boardId);
 			return $board->getDeletedAt() === 0;
-		} catch (NoPermissionException $e) {
+		} catch (NoPermissionException|DoesNotExistException $e) {
 			return false;
 		}
 	}

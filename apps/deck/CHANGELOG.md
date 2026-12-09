@@ -5,23 +5,108 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-## 1.16.0
-### Added
-- feat: update default content @luka-nextcloud [#6740](https://github.com/nextcloud/deck/pull/6740)
-- feat: add board import and export @luka-nextcloud [#6872](https://github.com/nextcloud/deck/pull/6872)
-- feat: use outline icons @luka-nextcloud [#7114](https://github.com/nextcloud/deck/pull/7114)
-- Add OCC commands for global calendar feature opt-in and opt-out in Deck @Fledermaus-20 [#7080](https://github.com/nextcloud/deck/pull/7080)
-- [stable32] Migrate delete icon to Material Symbol outline variant @backportbot [#7211](https://github.com/nextcloud/deck/pull/7211)
-- Chore(deps): Bump @nextcloud/vue from 8.27.0 to 8.31.0 @luka-nextcloud [#7271](https://github.com/nextcloud/deck/pull/7271)
+## 1.17.8
+### Changed
+* [stable33] enh(performance): get deck share permissions in one query by @grnd-alt in https://github.com/nextcloud/deck/pull/8392
 
 ### Fixed
-- CSV export fixes @gidan80 [#6800](https://github.com/nextcloud/deck/pull/6800)
-- [stable32] fix: Fix colors from due dates and done @backportbot [#7239](https://github.com/nextcloud/deck/pull/7239)
-- [stable32] fix(darkmode): Fix activity icon colors @backportbot [#7241](https://github.com/nextcloud/deck/pull/7241)
-- [stable32] fix: redirect to cleaner URL if RewriteBase is enabled @backportbot [#7268](https://github.com/nextcloud/deck/pull/7268)
-- [stable32] fix: missing push notifications @backportbot [#7270](https://github.com/nextcloud/deck/pull/7270)
-- [stable32] fix: use text cursor for card title on dashboard @backportbot [#7273](https://github.com/nextcloud/deck/pull/7273)
-- [stable32] fix: parse arguments to CardService.reorder correctly to int @backportbot [#7276](https://github.com/nextcloud/deck/pull/7276)
+* [stable33] fix(search): load the deck stylesheet on the full text search page by @hweihwang in https://github.com/nextcloud/deck/pull/8563
+
+## 1.17.7
+
+### Fixed
+- [stable33] fix: Use strict comparison #8538
+- [stable33] ci: always report integration-summary #8514
+
+## 1.17.6
+
+### Fixed
+* [stable33] fix: due date events in activity logging by @luka-nextcloud in https://github.com/nextcloud/deck/pull/8416
+
+## 1.17.5
+
+### Fixed
+* [stable33] fix: loading notifications by @backportbot[bot] in https://github.com/nextcloud/deck/pull/8159
+* [stable33] fix: Replace icon attributes with template slots by @backportbot[bot] in https://github.com/nextcloud/deck/pull/8094
+* [stable33] fix(trash): allow to configure the trash retention in hours by @backportbot[bot] in https://github.com/nextcloud/deck/pull/8242
+* [stable33] fix(teams): use lighter probeCircles() by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7919
+
+## 1.17.4
+
+### Fixed
+* fix: exclude deleted cards by @grnd-alt in https://github.com/nextcloud/deck/pull/8045
+* fix: share and assign team issue by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7880
+* fix: board notify-due by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7992
+* fix: cast boardUsers to string by @backportbot[bot] in https://github.com/nextcloud/deck/pull/8100
+
+## 1.17.3
+
+### Fixed
+* [stable33] fix: avoid breaking card details modal when viewing attachment by @backportbot[bot] in https://github.com/nextcloud/deck/pull/8004
+* [stable33] fix(ci): use server behat binary by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7972
+* [stable33] fix(notifciations) by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7986
+
+
+## 1.17.2
+
+### Fixed
+* [stable33] owner should not get updated when updating card by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7852
+* [stable33] fix(comments): use message source when updating a message by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7884
+* [stable33] fix: call findBoardId with int by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7898
+* [stable33] fix: set max comment retrieval limit to 200 by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7912
+
+## 1.17.1
+
+### Added
+- feat: live update card description by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7793
+
+### Fixed
+- fix: remove user part only at the beginning of path by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7676
+- Fix npm audit by @nextcloud-command in https://github.com/nextcloud/deck/pull/7600
+- fix: hide upload button if user has no quota by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7678
+- fix: user may be null by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7707
+- fix: check cardId for attachment by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7737
+- fix: Handle share attributes in the share provider by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7728
+- Correctly copy label and description when clon… by @luka-nextcloud in https://github.com/nextcloud/deck/pull/7767
+- Server-side validation for whitespace in title by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7764
+- fix: showing no due cards by @backportbot[bot] in https://github.com/nextcloud/deck/pull/7811
+
+## 1.17.0
+
+### Added
+- feat: implement IPartialShareProvider support @salmart-dev [#7501](https://github.com/nextcloud/deck/pull/7501)
+- Feature/3331 dynamic column width @ludij [#6640](https://github.com/nextcloud/deck/pull/6640)
+- chore/share provide get users @juliusknorr [#7499](https://github.com/nextcloud/deck/pull/7499)
+
+### Fixed
+- fix: rely on backend filter for upcoming cards by @grnd-alt in https://github.com/nextcloud/deck/pull/7636
+- fix: show team names in activity feed by @grnd-alt in https://github.com/nextcloud/deck/pull/7634
+- fix: grow drop-container to entire stack height by @grnd-alt in https://github.com/nextcloud/deck/pull/7652
+- Fix: Keep 'done' status when updating archived card by @theoholl in https://github.com/nextcloud/deck/pull/7577
+- fix: stop ignoring certain share rows by @artonge in https://github.com/nextcloud/deck/pull/7605
+- fix(cron): Split Card IDs into chunks by @solracsf in https://github.com/nextcloud/deck/pull/7620
+- fix: Correct typing @artonge [#7515](https://github.com/nextcloud/deck/pull/7515)
+- fix: add new tags to card and board @grnd-alt [#7508](https://github.com/nextcloud/deck/pull/7508)
+- Fix: Board cannot be undeleted @theoholl [#7505](https://github.com/nextcloud/deck/pull/7505)
+- Fix: Do not render empty avatar list @theoholl [#7494](https://github.com/nextcloud/deck/pull/7494)
+- Fix: Clear value in new board dialog when a new board was created or the edit canceled @theoholl [#7498](https://github.com/nextcloud/deck/pull/7498)
+- Fix: Update validator to allow 0 board name @theoholl [#7438](https://github.com/nextcloud/deck/pull/7438)
+- Fix: Make color picker keyboard-focusable @theoholl [#7446](https://github.com/nextcloud/deck/pull/7446)
+- Fix: Redirect user to overview page after deleting or leaving a board @theoholl [#7442](https://github.com/nextcloud/deck/pull/7442)
+- Fix: Keep input dialogs in position @theoholl [#7441](https://github.com/nextcloud/deck/pull/7441)
+- Fix/6185: Windows compatibiliy: unspecified error when uploading a forbidden file @samin-z [#7429](https://github.com/nextcloud/deck/pull/7429)
+- fix(comment): improve comment form behavior in firefox @luka-nextcloud [#7397](https://github.com/nextcloud/deck/pull/7397)
+- fix(l10n): Use numbered placeholders @rakekniven [#7259](https://github.com/nextcloud/deck/pull/7259)
+- fix: resolve MySQL Error 1093 when deleting users from boards @ABartelt [#7225](https://github.com/nextcloud/deck/pull/7225)
+
+### Other
+- Chore/bump min php version @grnd-alt [#7293](https://github.com/nextcloud/deck/pull/7293)
+- Add translators comments in reference providers @julien-nc [#7222](https://github.com/nextcloud/deck/pull/7222)
+- feat(deps): Add Nextcloud 33 support on main @nickvergessen [#7204](https://github.com/nextcloud/deck/pull/7204)
+- perf(cards): fetch all cards at once @CarlSchwan [#7165](https://github.com/nextcloud/deck/pull/7165)
+- Docs: Updating docs for API endpoints for uploading attachments @Somebodyisnobody [#7159](https://github.com/nextcloud/deck/pull/7159)
+- chore: remove deprecated setAccessible @grnd-alt [#7507](https://github.com/nextcloud/deck/pull/7507)
+- Upgrade PHP version to 8.4 in devcontainer configuration @theoholl [#7461](https://github.com/nextcloud/deck/pull/7461)
 
 ## 1.16.0-beta.1
 
@@ -901,4 +986,3 @@ Android app team for helping to improve our REST API:
 - Assign labels
 - Markdown notes for each card
 - Archive cards
-

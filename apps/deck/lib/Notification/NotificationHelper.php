@@ -95,7 +95,7 @@ class NotificationHelper {
 
 			$shouldNotify = $notificationSetting === ConfigService::SETTING_BOARD_NOTIFICATION_DUE_ALL;
 
-			if ($user->getUID() === $board->getOwner() && count($board->getAcl()) === 0) {
+			if ($user->getUID() === $board->getOwner() && count($board->getAcl() ?? []) === 0) {
 				// Notify if all or assigned is configured for unshared boards
 				$shouldNotify = true;
 			} elseif ($notificationSetting === ConfigService::SETTING_BOARD_NOTIFICATION_DUE_ASSIGNED && $this->assignmentMapper->isUserAssigned($card->getId(), $user->getUID())) {
@@ -107,7 +107,7 @@ class NotificationHelper {
 				$notification = $this->notificationManager->createNotification();
 				$notification
 					->setApp('deck')
-					->setUser((string)$user->getUID())
+					->setUser($user->getUID())
 					->setObject('card', (string)$card->getId())
 					->setSubject('card-overdue', [
 						$card->getTitle(), $board->getTitle()
@@ -200,9 +200,28 @@ class NotificationHelper {
 	}
 
 	public function sendMention(IComment $comment): void {
-		foreach ($comment->getMentions() as $mention) {
-			$card = $this->cardMapper->find($comment->getObjectId());
-			$boardId = $this->cardMapper->findBoardId($card->getId());
+		$mentions = $comment->getMentions();
+		if (empty($mentions)) {
+			return;
+		}
+
+		$card = $this->cardMapper->find($comment->getObjectId());
+		$boardId = $this->cardMapper->findBoardId($card->getId());
+		$boardUsers = $this->permissionService->findUsers($boardId);
+
+		foreach ($mentions as $mention) {
+			if (($mention['type'] ?? 'users') !== 'users') {
+				// skip non-user mentions
+				continue;
+			}
+			$mentionedUserId = (string)$mention['id'];
+			if ($mentionedUserId === $this->currentUser) {
+				continue;
+			}
+			if (!array_key_exists($mentionedUserId, $boardUsers)) {
+				// skip users that don't have access to the board
+				continue;
+			}
 			$notification = $this->notificationManager->createNotification();
 			$notification
 				->setApp('deck')
