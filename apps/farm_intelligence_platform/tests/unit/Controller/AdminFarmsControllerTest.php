@@ -647,7 +647,7 @@ final class AdminFarmsControllerTest extends TestCase {
 		$this->stubRequestHeaders($request);
 		$request->method('getParams')->willReturn([
 			'layer' => '0_1cm',
-			'farm_id' => '999',
+			'farmId' => '42',
 		]);
 
 		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);

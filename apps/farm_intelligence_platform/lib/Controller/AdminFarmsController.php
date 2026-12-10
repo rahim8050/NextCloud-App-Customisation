@@ -27,6 +27,7 @@ final class AdminFarmsController extends Controller {
 		'format',
 		'id',
 		'farm_id',
+		'farmid',
 		'_route',
 		'ocs-apirequest',
 		'ocs_api_request',
