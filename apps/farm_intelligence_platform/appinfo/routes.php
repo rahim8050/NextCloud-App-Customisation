@@ -755,6 +755,48 @@ return [
 			'verb' => 'GET',
 		],
 
+		// SIF endpoints
+		[
+			'name' => 'adminFarms#getSifLatest',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/latest',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#getSifTimeseries',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/timeseries',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#getSifRasterPng',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/raster.png',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#queueSifRaster',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/raster/queue',
+			'verb' => 'POST',
+		],
+		[
+			'name' => 'adminFarms#getSifRasterTile',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/tiles',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#getSifRasterDates',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/raster-dates',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#getSifGeotiff',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/geotiff',
+			'verb' => 'GET',
+		],
+		[
+			'name' => 'adminFarms#getSifGeotiffStyle',
+			'url' => '/api/v1/admin/farms/{farmId}/sif/geotiff-style',
+			'verb' => 'GET',
+		],
+
 		// Decision engine endpoints
 		[
 			'name' => 'adminFarms#getFarmDecision',

@@ -152,6 +152,12 @@
 		const farmBiomassFarmStateUrl = form.dataset.farmBiomassFarmStateUrl || ''
 		const farmBiomassGeotiffUrl = form.dataset.farmBiomassGeotiffUrl || ''
 		const farmBiomassGeotiffStyleUrl = form.dataset.farmBiomassGeotiffStyleUrl || ''
+		const farmSifLatestUrl = form.dataset.farmSifLatestUrl || ''
+		const farmSifTimeseriesUrl = form.dataset.farmSifTimeseriesUrl || ''
+		const farmSifRasterUrl = form.dataset.farmSifRasterUrl || ''
+		const farmSifRasterQueueUrl = form.dataset.farmSifRasterQueueUrl || ''
+		const farmSifGeotiffUrl = form.dataset.farmSifGeotiffUrl || ''
+		const farmSifGeotiffStyleUrl = form.dataset.farmSifGeotiffStyleUrl || ''
 		const farmInsituValidationUrl = form.dataset.farmInsituValidationUrl || ''
 		const farmInsituMoistureSamplesUrl = form.dataset.farmInsituMoistureSamplesUrl || ''
 		const farmInsituMoistureSampleCreateUrl = form.dataset.farmInsituMoistureSampleCreateUrl || ''
@@ -352,6 +358,12 @@
 		const biomassStateButton = document.getElementById('farm-intelligence-platform-biomass-state')
 		const biomassGeotiffButton = document.getElementById('farm-intelligence-platform-biomass-geotiff')
 		const biomassGeotiffStyleButton = document.getElementById('farm-intelligence-platform-biomass-geotiff-style')
+		const sifLatestButton = document.getElementById('farm-intelligence-platform-sif-latest')
+		const sifTimeseriesButton = document.getElementById('farm-intelligence-platform-sif-timeseries')
+		const sifRasterButton = document.getElementById('farm-intelligence-platform-sif-raster')
+		const sifQueueButton = document.getElementById('farm-intelligence-platform-sif-queue')
+		const sifGeotiffButton = document.getElementById('farm-intelligence-platform-sif-geotiff')
+		const sifGeotiffStyleButton = document.getElementById('farm-intelligence-platform-sif-geotiff-style')
 		const farmsWeather = document.getElementById('farm-intelligence-platform-farms-weather')
 		const farmsWeatherTitle = document.getElementById('farm-intelligence-platform-farms-weather-title')
 		const farmsObservations = document.getElementById('farm-intelligence-platform-farms-observations')
@@ -2540,6 +2552,8 @@
 			let timeseriesNdreState = null
 			let latestBiomassState = null
 			let timeseriesBiomassState = null
+			let latestSifState = null
+			let timeseriesSifState = null
 			let weatherCache = { current: null, hourly: null, daily: null, soilMoisture: null }
 			let schemaReady = false
 			let schemaLoadPromise = null
@@ -2641,6 +2655,7 @@
 				if (biomassLatestButton) biomassLatestButton.disabled = !enabled
 				if (biomassRefreshButton) biomassRefreshButton.disabled = !enabled
 				if (biomassStateButton) biomassStateButton.disabled = !enabled
+				if (sifLatestButton) sifLatestButton.disabled = !enabled
 				if (weatherCurrentTab) weatherCurrentTab.disabled = !enabled
 				if (weatherHourlyTab) weatherHourlyTab.disabled = !enabled
 				if (weatherDailyTab) weatherDailyTab.disabled = !enabled
@@ -2687,6 +2702,9 @@
 					if (biomassQueueButton) biomassQueueButton.disabled = true
 					if (biomassRasterButton) biomassRasterButton.disabled = true
 					if (biomassStateButton) biomassStateButton.disabled = true
+					if (sifTimeseriesButton) sifTimeseriesButton.disabled = true
+					if (sifQueueButton) sifQueueButton.disabled = true
+					if (sifRasterButton) sifRasterButton.disabled = true
 				}
 			}
 
@@ -3787,6 +3805,15 @@
 				if (biomassRasterButton) {
 					biomassRasterButton.disabled = !rasterValidation.ok
 				}
+				if (sifTimeseriesButton) {
+					sifTimeseriesButton.disabled = !timeseriesValidation.ok
+				}
+				if (sifQueueButton) {
+					sifQueueButton.disabled = !rasterValidation.ok
+				}
+				if (sifRasterButton) {
+					sifRasterButton.disabled = !rasterValidation.ok
+				}
 
 				const showTimeseriesError = (ndviTouched.start || ndviTouched.end || state.start.raw || state.end.raw)
 				const showRasterError = (ndviTouched.raster || state.raster.raw)
@@ -3832,6 +3859,8 @@
 				timeseriesNdreState = reduceTimeseriesState(null, { type: 'reset' }, null, null)
 				latestBiomassState = reduceLatestState(null, { type: 'reset' })
 				timeseriesBiomassState = reduceTimeseriesState(null, { type: 'reset' }, null, null)
+				latestSifState = reduceLatestState(null, { type: 'reset' })
+				timeseriesSifState = reduceTimeseriesState(null, { type: 'reset' }, null, null)
 				updateNdviActionState()
 			}
 
@@ -7235,6 +7264,7 @@
 				else if (indexLower === 'nisar_flood') baseUrl = farmNisarFloodRasterUrl
 				else if (indexLower === 'ndre') baseUrl = farmNdreRasterUrl
 				else if (indexLower === 'biomass') baseUrl = farmBiomassRasterUrl
+				else if (indexLower === 'sif') baseUrl = farmSifRasterUrl
 				else return
 				const datesUrl = baseUrl
 					.replace('__FARM_ID__', encodeURIComponent(farmId))
@@ -10471,6 +10501,12 @@
 			if (biomassGeotiffStyleButton) {
 				biomassGeotiffStyleButton.addEventListener('click', () => downloadGeotiffStyle(farmBiomassGeotiffStyleUrl, 'BIOMASS'))
 			}
+			if (sifGeotiffButton) {
+				sifGeotiffButton.addEventListener('click', () => downloadGeotiff(farmSifGeotiffUrl, 'SIF'))
+			}
+			if (sifGeotiffStyleButton) {
+				sifGeotiffStyleButton.addEventListener('click', () => downloadGeotiffStyle(farmSifGeotiffStyleUrl, 'SIF'))
+			}
 
 			if (ndreLatestButton) {
 				ndreLatestButton.addEventListener('click', async () => {
@@ -10959,6 +10995,195 @@
 						}
 					} catch (error) {
 						const message = error instanceof Error ? error.message : 'Failed to queue Biomass raster.'
+						showNdviError(message)
+					}
+				})
+			}
+			if (sifLatestButton) {
+				sifLatestButton.addEventListener('click', async () => {
+					clearFarmsNotes()
+					clearNdviError()
+					if (!selectedFarm) {
+						showNdviError('Select a farm first.')
+						return
+					}
+					if (ndviOutput) {
+						ndviOutput.innerHTML = '<div class="farm-intelligence-platform-farms__note">Loading latest SIF...</div>'
+					}
+					latestSifState = reduceLatestState(latestSifState, { type: 'request' })
+					renderLatestCard(latestSifState, () => {}, 'Latest SIF')
+					const payload = await runNdviRequest('latest SIF', farmSifLatestUrl, {
+						method: 'GET',
+						returnRaw: true,
+					})
+					if (!payload) {
+						latestSifState = reduceLatestState(latestSifState, {
+							type: 'failure',
+							message: 'Unable to load latest SIF.',
+						})
+						renderLatestCard(latestSifState, () => {}, 'Latest SIF')
+						return
+					}
+					latestSifState = reduceLatestState(latestSifState, { type: 'success', payload }, new Date())
+					renderLatestCard(latestSifState, () => {}, 'Latest SIF')
+				})
+			}
+			if (sifTimeseriesButton) {
+				sifTimeseriesButton.addEventListener('click', async () => {
+					clearFarmsNotes()
+					clearNdviError()
+					if (!selectedFarm) {
+						showNdviError('Select a farm first.')
+						return
+					}
+					const state = readNdviDateState()
+					const validation = validateTimeseriesInputs(state)
+					if (!validation.ok) {
+						showNdviError(validation.message)
+						return
+					}
+					timeseriesSifState = reduceTimeseriesState(
+						timeseriesSifState,
+						{ type: 'request' },
+						validation.start,
+						validation.end,
+					)
+					renderTimeseriesCard(timeseriesSifState, () => {}, 'SIF timeseries')
+					renderNdviCalendar(timeseriesSifState)
+					const payload = await runNdviRequest('sif_timeseries', farmSifTimeseriesUrl, {
+						method: 'GET',
+						query: buildNdviQuery('sif_timeseries', {
+							start: validation.start,
+							end: validation.end,
+						}),
+						returnRaw: true,
+					})
+					if (!payload) {
+						timeseriesSifState = reduceTimeseriesState(
+							timeseriesSifState,
+							{ type: 'failure', message: 'Unable to load SIF timeseries.' },
+							validation.start,
+							validation.end,
+						)
+						renderTimeseriesCard(timeseriesSifState, () => {}, 'SIF timeseries')
+						renderNdviCalendar(timeseriesSifState)
+						if (ndviTable) {
+							ndviTable.textContent = ''
+						}
+						return
+					}
+					timeseriesSifState = reduceTimeseriesState(
+						timeseriesSifState,
+						{ type: 'success', payload },
+						validation.start,
+						validation.end,
+					)
+					renderTimeseriesCard(timeseriesSifState, () => {}, 'SIF timeseries')
+					renderNdviCalendar(timeseriesSifState)
+					if (timeseriesSifState.status === NDVI_SERIES_STATE.has_data) {
+						renderNdviTable(timeseriesSifState.vm?.points ?? [])
+					} else if (ndviTable) {
+						ndviTable.textContent = ''
+					}
+				})
+			}
+			if (sifRasterButton) {
+				sifRasterButton.addEventListener('click', async () => {
+					clearFarmsNotes()
+					if (!selectedFarm) {
+						showNdviError('Select a farm first.')
+						return
+					}
+					const state = readNdviDateState()
+					const validation = validateRasterInput(state)
+					if (!validation.ok) {
+						showNdviError(validation.message)
+						return
+					}
+					const url = farmSifRasterUrl.replace('__FARM_ID__', encodeURIComponent(selectedFarm.id))
+					const query = buildNdviQuery('sif_raster', { date: validation.date })
+					const queryString = buildQueryString(query)
+					const finalUrl = queryString ? `${url}${url.includes('?') ? '&' : '?'}${queryString}` : url
+					try {
+						const tileUrlTemplate = farmSifRasterUrl
+							.replace('__FARM_ID__', encodeURIComponent(selectedFarm.id))
+							.replace('/raster.png', '/tiles/{z}/{x}/{y}.png')
+						const response = await fetch(ncGenerateUrl(finalUrl), {
+							credentials: 'same-origin',
+							headers: {
+								'OCS-APIRequest': 'true',
+								'X-Requested-With': 'XMLHttpRequest',
+								requesttoken: resolveRequestToken() ?? '',
+							},
+						})
+						if (!response.ok) {
+							showNdviError(
+								`Unable to load SIF raster preview (HTTP ${response.status}).`,
+							)
+							return
+						}
+						const contentType = response.headers.get('content-type') || ''
+						if (!contentType.startsWith('image/')) {
+							showNdviError(
+								'SIF raster preview did not return an image.',
+							)
+							return
+						}
+						const blob = await response.blob()
+						if (!blob || blob.size === 0) {
+							showNdviError('SIF raster preview response was empty.')
+							return
+						}
+						if (ndviRasterObjectUrl) {
+							URL.revokeObjectURL(ndviRasterObjectUrl)
+						}
+						ndviRasterObjectUrl = URL.createObjectURL(blob)
+						showRasterMap(ndviRasterObjectUrl, selectedFarm, tileUrlTemplate, 'SIF')
+					} catch (error) {
+						const message = error instanceof Error ? error.message : 'Unable to load SIF raster preview.'
+						showNdviError(message)
+					}
+				})
+			}
+			if (sifQueueButton) {
+				sifQueueButton.addEventListener('click', async () => {
+					clearFarmsNotes()
+					if (!selectedFarm) {
+						showNdviError('Select a farm first.')
+						return
+					}
+					const state = readNdviDateState()
+					const validation = validateRasterInput(state)
+					if (!validation.ok) {
+						showNdviError(validation.message)
+						return
+					}
+					const queueOperation = resolveOperation('sif_raster_queue')
+					const bodyDateField = queueOperation?.bodyFields ? Object.keys(queueOperation.bodyFields).find(k => k.toLowerCase().includes('date')) : null
+					try {
+						const data = await runNdviRequest('queue SIF raster', farmSifRasterQueueUrl, {
+							method: 'POST',
+							body: bodyDateField ? buildNdviBody('sif_raster_queue', { date: validation.date }) : null,
+							query: !bodyDateField
+								? buildNdviQuery('sif_raster_queue', { date: validation.date })
+								: undefined,
+						})
+						const jobId = data?.data?.job_id ?? data?.job_id ?? null
+						const message = jobId !== null
+							? `Queued SIF raster job #${jobId}`
+							: 'Queued SIF raster job'
+						const card = renderResultCard({
+							title: 'SIF raster queue',
+							level: 'info',
+							summary: message,
+							debug: data,
+						})
+						if (ndviOutput) {
+							ndviOutput.innerHTML = ''
+							ndviOutput.appendChild(card)
+						}
+					} catch (error) {
+						const message = error instanceof Error ? error.message : 'Failed to queue SIF raster.'
 						showNdviError(message)
 					}
 				})

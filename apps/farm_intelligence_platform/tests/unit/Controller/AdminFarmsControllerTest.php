@@ -493,6 +493,121 @@ final class AdminFarmsControllerTest extends TestCase {
 		$this->assertSame('ok', $data['status']);
 	}
 
+	public function testSifLatestStripsFarmIdFromQuery(): void {
+		$schema = $this->createSchema();
+
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([
+			'farmId' => '19',
+			'date' => '2024-02-01',
+			'_route' => 'farm_intelligence_platform.adminFarms.getSifLatest',
+		]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($schema);
+		$weatherApiClient->expects($this->once())
+			->method('requestJsonWithStatus')
+			->with('GET', '/api/v1/farms/19/sif/latest/', ['date' => '2024-02-01'], null, 'request-id')
+			->willReturn(['payload' => ['data' => []], 'statusCode' => 200]);
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getSifLatest('19');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('ok', $data['status']);
+	}
+
+	public function testSifLatestRejectsInvalidFarmId(): void {
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->never())->method('fetchSchema');
+		$weatherApiClient->expects($this->never())->method('requestJsonWithStatus');
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getSifLatest('invalid-id');
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('error', $data['status']);
+		$this->assertSame('invalid_argument', $data['error']['code']);
+	}
+
+	public function testSifTimeseriesRequiresStartEnd(): void {
+		$schema = $this->createSchema();
+
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([
+			'_route' => 'farm_intelligence_platform.adminFarms.getSifTimeseries',
+		]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($schema);
+		$weatherApiClient->expects($this->never())->method('requestJsonWithStatus');
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getSifTimeseries('19');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('error', $data['status']);
+		$this->assertSame('invalid_argument', $data['error']['code']);
+	}
+
+	public function testSifRasterPngRequiresDate(): void {
+		$schema = $this->createSchema();
+
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([
+			'_route' => 'farm_intelligence_platform.adminFarms.getSifRasterPng',
+		]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($schema);
+		$weatherApiClient->expects($this->never())->method('requestBinary');
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->getSifRasterPng('19');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('error', $data['status']);
+		$this->assertSame('invalid_argument', $data['error']['code']);
+	}
+
+	public function testSifRasterQueueRequiresDate(): void {
+		$schema = $this->createSchema();
+
+		$request = $this->createMock(IRequest::class);
+		$this->stubRequestHeaders($request);
+		$request->method('getParams')->willReturn([
+			'_route' => 'farm_intelligence_platform.adminFarms.queueSifRaster',
+		]);
+
+		$weatherApiClient = $this->createMock(WeatherApiClientInterface::class);
+		$weatherApiClient->expects($this->once())
+			->method('fetchSchema')
+			->willReturn($schema);
+		$weatherApiClient->expects($this->never())->method('requestJsonWithStatus');
+
+		$controller = $this->createController($request, $weatherApiClient);
+		$response = $controller->queueSifRaster('19');
+		$data = $this->decodeResponse($response);
+
+		$this->assertSame('error', $data['status']);
+		$this->assertSame('invalid_argument', $data['error']['code']);
+	}
+
 	public function testWeatherCurrentReturnsPayload(): void {
 		$request = $this->createMock(IRequest::class);
 		$this->stubRequestHeaders($request);
@@ -2989,6 +3104,73 @@ final class AdminFarmsControllerTest extends TestCase {
 				'/api/v1/farms/{farm_id}/biomass/farm-state/' => [
 					'get' => [
 						'operationId' => 'v1_farms_biomass_farm_state_retrieve',
+					],
+				],
+				'/api/v1/farms/{farm_id}/sif/latest/' => [
+					'get' => [
+						'operationId' => 'v1_farms_sif_latest_retrieve',
+						'parameters' => [
+							[
+								'name' => 'date',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+							],
+							[
+								'name' => 'external_farm_id',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+							],
+						],
+					],
+				],
+				'/api/v1/farms/{farm_id}/sif/timeseries/' => [
+					'get' => [
+						'operationId' => 'v1_farms_sif_timeseries_retrieve',
+						'parameters' => [
+							[
+								'name' => 'start',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+								'required' => true,
+							],
+							[
+								'name' => 'end',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+								'required' => true,
+							],
+						],
+					],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster.png' => [
+					'get' => [
+						'operationId' => 'v1_farms_sif_raster.png_retrieve',
+						'parameters' => [
+							[
+								'name' => 'date',
+								'in' => 'query',
+								'schema' => ['type' => 'string'],
+								'required' => true,
+							],
+						],
+					],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster/queue' => [
+					'post' => [
+						'operationId' => 'v1_farms_sif_raster_queue_create',
+						'requestBody' => [
+							'content' => [
+								'application/json' => [
+									'schema' => [
+										'type' => 'object',
+										'required' => ['date'],
+										'properties' => [
+											'date' => ['type' => 'string'],
+										],
+									],
+								],
+							],
+						],
 					],
 				],
 				'/api/v1/farms/{farm_id}/decision/' => [

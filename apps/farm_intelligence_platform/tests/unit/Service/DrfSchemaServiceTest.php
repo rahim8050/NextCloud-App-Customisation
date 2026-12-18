@@ -198,7 +198,7 @@ final class DrfSchemaServiceTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->once())
 			->method('get')
-			->with('drf_openapi_schema_json_v4')
+			->with('drf_openapi_schema_json_v5')
 			->willReturn($cached);
 
 		$service = $this->createServiceWithCache($client, $cache);
@@ -220,12 +220,12 @@ final class DrfSchemaServiceTest extends TestCase {
 		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->once())
 			->method('get')
-			->with('drf_openapi_schema_json_v4')
+			->with('drf_openapi_schema_json_v5')
 			->willReturn(null);
 		$cache->expects($this->once())
 			->method('set')
 			->with(
-				'drf_openapi_schema_json_v4',
+				'drf_openapi_schema_json_v5',
 				$this->isType('string'),
 				3600,
 			)
@@ -490,6 +490,18 @@ final class DrfSchemaServiceTest extends TestCase {
 				],
 				'/api/v1/farms/{farm_id}/biomass/farm-state/' => [
 					'get' => ['operationId' => 'v1_farms_biomass_farm_state_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/latest/' => [
+					'get' => ['operationId' => 'v1_farms_sif_latest_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/timeseries/' => [
+					'get' => ['operationId' => 'v1_farms_sif_timeseries_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster.png' => [
+					'get' => ['operationId' => 'v1_farms_sif_raster.png_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster/queue' => [
+					'post' => ['operationId' => 'v1_farms_sif_raster_queue_create'],
 				],
 				'/api/v1/farms/{farm_id}/decision/' => [
 					'get' => ['operationId' => 'v1_farms_decision_retrieve'],
@@ -903,6 +915,18 @@ final class DrfSchemaServiceTest extends TestCase {
 				],
 				'/api/v1/farms/{farm_id}/biomass/farm-state/' => [
 					'get' => ['operationId' => 'v1_farms_biomass_farm_state_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/latest/' => [
+					'get' => ['operationId' => 'v1_farms_sif_latest_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/timeseries/' => [
+					'get' => ['operationId' => 'v1_farms_sif_timeseries_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster.png' => [
+					'get' => ['operationId' => 'v1_farms_sif_raster.png_retrieve'],
+				],
+				'/api/v1/farms/{farm_id}/sif/raster/queue' => [
+					'post' => ['operationId' => 'v1_farms_sif_raster_queue_create'],
 				],
 				'/api/v1/farms/{farm_id}/decision/' => [
 					'get' => ['operationId' => 'v1_farms_decision_retrieve'],

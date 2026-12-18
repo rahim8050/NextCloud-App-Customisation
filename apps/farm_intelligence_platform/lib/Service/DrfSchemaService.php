@@ -10,7 +10,7 @@ use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 
 class DrfSchemaService {
-	private const CACHE_KEY = 'drf_openapi_schema_json_v4';
+	private const CACHE_KEY = 'drf_openapi_schema_json_v5';
 	private const CACHE_TTL_SECONDS = 3600;
 
 	private const FARM_OPERATION_IDS = [
@@ -117,6 +117,11 @@ class DrfSchemaService {
 		'biomass_raster_queue' => 'v1_farms_biomass_raster_queue_create',
 		'biomass_refresh' => 'v1_farms_biomass_refresh_create',
 		'biomass_farm_state' => 'v1_farms_biomass_farm_state_retrieve',
+
+		'sif_latest' => 'v1_farms_sif_latest_retrieve',
+		'sif_timeseries' => 'v1_farms_sif_timeseries_retrieve',
+		'sif_raster' => 'v1_farms_sif_raster.png_retrieve',
+		'sif_raster_queue' => 'v1_farms_sif_raster_queue_create',
 
 		'farm_decision' => 'v1_farms_decision_retrieve',
 		'crop_health_forecast' => 'v1_farms_forecast_retrieve',

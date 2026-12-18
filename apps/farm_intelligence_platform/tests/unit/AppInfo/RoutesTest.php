@@ -54,4 +54,37 @@ final class RoutesTest extends TestCase {
 			$this->assertStringNotContainsString('{farm_id}', $route['url']);
 		}
 	}
+
+	public function testSifRoutesAreDefined(): void {
+		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+
+		$this->assertArrayHasKey('routes', $routes);
+		$definedRoutes = $routes['routes'];
+
+		$sifNames = [
+			'adminFarms#getSifLatest',
+			'adminFarms#getSifTimeseries',
+			'adminFarms#getSifRasterPng',
+			'adminFarms#queueSifRaster',
+			'adminFarms#getSifRasterTile',
+			'adminFarms#getSifRasterDates',
+			'adminFarms#getSifGeotiff',
+			'adminFarms#getSifGeotiffStyle',
+		];
+
+		$found = [];
+		foreach ($definedRoutes as $route) {
+			if (!in_array($route['name'], $sifNames, true)) {
+				continue;
+			}
+			$found[] = $route['name'];
+			$this->assertStringContainsString('{farmId}', $route['url']);
+			$this->assertStringNotContainsString('{farm_id}', $route['url']);
+			$this->assertStringContainsString('/sif/', $route['url']);
+		}
+
+		sort($found);
+		sort($sifNames);
+		$this->assertSame($sifNames, $found, 'All SIF routes must be defined exactly once.');
+	}
 }
