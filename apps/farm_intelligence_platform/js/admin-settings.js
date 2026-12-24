@@ -7084,10 +7084,14 @@
 			}
 			let currentTileUrlTemplate = ''
 			let rasterTileLayer = null
+			let rasterImageOverlay = null
+			let rasterPngUrlTemplate = ''
 
 			const destroyRasterMap = () => {
 				rasterTileLayer = null
+				rasterImageOverlay = null
 				currentTileUrlTemplate = ''
+				rasterPngUrlTemplate = ''
 				rasterAvailableDates = []
 				rasterCurrentIndexType = ''
 				rasterCurrentFarmId = ''
@@ -7157,6 +7161,18 @@
 				rasterCurrentIndexType = indexType || ''
 				rasterCurrentFarmId = farm?.id || (farm?.data?.id ?? '')
 				const tileTemplate = tileUrlTemplate || null
+				// Derive the full-PNG API URL from the tile template so the
+				// date slider can re-fetch the overlay. Blob object URLs
+				// cannot be re-requested with a different date.
+				if (tileTemplate) {
+					rasterPngUrlTemplate = tileTemplate
+						.replace('/tiles?', '/raster.png?')
+						.replace('z={z}&', '')
+						.replace('x={x}&', '')
+						.replace('y={y}&', '')
+				} else {
+					rasterPngUrlTemplate = ''
+				}
 				rasterMapContainer.hidden = false
 				if (rasterControls) {
 					rasterControls.hidden = false
@@ -7185,23 +7201,31 @@
 						maxNativeZoom: 17,
 						attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
 					}).addTo(rasterMap)
+					// Always overlay the full PNG. XYZ tiles alone are nearly
+					// empty at fit zoom for tiny farm bboxes (a few metres),
+					// so the map looked blank. The PNG covers the whole AOI.
+					if (blobUrl) {
+						rasterImageOverlay = L.imageOverlay(blobUrl, bounds, { opacity: 0.75 }).addTo(rasterMap)
+					}
 					if (tileTemplate) {
 						currentTileUrlTemplate = tileTemplate
+						// Secondary layer for date/colormap updates; lower
+						// opacity so the full PNG stays readable underneath.
 						rasterTileLayer = L.tileLayer(tileTemplate, {
-							opacity: 0.8,
+							opacity: 0.45,
 							maxZoom: 18,
 							maxNativeZoom: 16,
 							tms: false,
 							bounds,
 						}).addTo(rasterMap)
 						loadRasterDates(rasterCurrentFarmId, rasterCurrentIndexType)
-					} else {
-						L.imageOverlay(blobUrl, bounds, { opacity: 0.8 }).addTo(rasterMap)
 					}
 					rasterMap.invalidateSize()
 					rasterMap.fitBounds(bounds, {
 						padding: [20, 20],
-						maxZoom: 14,
+						// Tiny AOIs need a high fit zoom: at z14 a 15×40 m
+						// farm is only a couple of pixels on a XYZ tile.
+						maxZoom: 17,
 						animate: false,
 					})
 					setTimeout(() => {
@@ -7298,20 +7322,59 @@
 				}
 			}
 
-			const updateRasterDate = () => {
-				if (!rasterMap || !rasterDateSlider || !currentTileUrlTemplate || !rasterTileLayer || rasterAvailableDates.length === 0) {
+			const updateRasterDate = async () => {
+				if (!rasterMap || !rasterDateSlider || rasterAvailableDates.length === 0) {
 					return
 				}
 				const idx = parseInt(rasterDateSlider.value, 10)
 				const selectedDate = rasterAvailableDates[idx]
 				if (!selectedDate) return
 				if (rasterDateLabel) rasterDateLabel.textContent = selectedDate
+
+				// Refresh the full-PNG overlay for the selected date so the
+				// map stays correct for tiny AOIs where XYZ tiles are sparse.
+				if (rasterPngUrlTemplate) {
+					try {
+						const token = resolveRequestToken()
+						const headers = {
+							Accept: 'image/png',
+							'OCS-APIRequest': 'true',
+							'X-Requested-With': 'XMLHttpRequest',
+						}
+						if (token) headers.requesttoken = token
+						const pngUrl = rasterPngUrlTemplate.replace(
+							/date=[^&]+/,
+							`date=${encodeURIComponent(selectedDate)}`,
+						)
+						const response = await fetch(ncGenerateUrl(pngUrl), {
+							credentials: 'same-origin',
+							headers,
+						})
+						if (response.ok && (response.headers.get('content-type') || '').includes('image/png')) {
+							const blob = await response.blob()
+							if (blob.size > 0 && rasterImageOverlay) {
+								const nextUrl = URL.createObjectURL(blob)
+								const prev = rasterImageOverlay._image?.src
+								rasterImageOverlay.setUrl(nextUrl)
+								if (prev && prev.startsWith('blob:')) {
+									URL.revokeObjectURL(prev)
+								}
+							}
+						}
+					} catch {
+						// Overlay refresh is best-effort; tiles still update below.
+					}
+				}
+
+				if (!currentTileUrlTemplate || !rasterTileLayer) {
+					return
+				}
 				// Replace date in tile URL
 				const newUrl = currentTileUrlTemplate.replace(/date=[^&]+/, `date=${selectedDate}`)
 				const currentBounds = rasterTileLayer.options.bounds || null
 				rasterMap.removeLayer(rasterTileLayer)
 				rasterTileLayer = L.tileLayer(newUrl, {
-					opacity: 0.8,
+					opacity: 0.45,
 					maxZoom: 18,
 					maxNativeZoom: 16,
 					tms: false,
